@@ -14,6 +14,7 @@
 //   BUBBLE_ENDPOINT  Full URL of the portal-visa-status-sync workflow
 //   DAYS_BACK        Request-date window in days (default 30)
 //   DRY_RUN          "true" = read the portal but do not update the CRM
+//   PORTAL_USER_AGENT  optional: user agent of the browser the cookie came from
 
 const fs = require('fs');
 const path = require('path');
@@ -23,6 +24,9 @@ const lib = require('./lib');
 const EXIT_SESSION_EXPIRED = 2;
 const EXIT_EXPORT_FAILED = 3;
 const EXIT_CONFIG = 4;
+const DEFAULT_USER_AGENT =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 ' +
+  '(KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36';
 
 function env(name, fallback) {
   const v = process.env[name];
@@ -112,12 +116,27 @@ async function main() {
   const browser = await chromium.launch();
   let csvText;
   try {
-    const context = await browser.newContext({ acceptDownloads: true });
-    await context.addCookies(lib.parseCookieHeader(cookieHeader));
+    // Look like a normal desktop Chrome: the portal may tie a saved login
+    // to the browser it was made in. PORTAL_USER_AGENT can be set to the
+    // exact user agent of the browser the cookie was copied from.
+    const userAgent = env('PORTAL_USER_AGENT', DEFAULT_USER_AGENT);
+    const context = await browser.newContext({
+      acceptDownloads: true,
+      userAgent,
+      locale: 'en-US',
+      viewport: { width: 1440, height: 900 },
+    });
+    const cookies = lib.parseCookieHeader(cookieHeader);
+    await context.addCookies(cookies);
+    console.log(`Cookies loaded: ${cookies.map((c) => `${c.name} (${c.value.length} chars)`).join(', ') || 'none'}`);
     const page = await context.newPage();
-    await page.goto(url, { waitUntil: 'networkidle', timeout: 90_000 });
+    const response = await page.goto(url, { waitUntil: 'networkidle', timeout: 90_000 });
+    const landed = new URL(page.url());
+    console.log(`Search page: HTTP ${response ? response.status() : '?'}, landed on ${landed.pathname}${landed.search.slice(0, 40)}`);
 
     if (await isLoginPage(page)) {
+      const kept = (await context.cookies()).map((c) => c.name);
+      console.log(`Cookies after the redirect: ${kept.join(', ') || 'none'}`);
       summary([
         '## Portal login expired',
         'The saved portal session no longer works, so nothing was synced.',
