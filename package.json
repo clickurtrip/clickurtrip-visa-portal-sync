@@ -1,0 +1,15 @@
+{
+  "name": "clickurtrip-visa-portal-sync",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reads visa application statuses from the dubaivisa.clickurtrip.com portal (CSV export) and updates the ClickUrTrip CRM.",
+  "main": "sync.js",
+  "scripts": {
+    "sync": "node sync.js",
+    "test": "node test/parse.test.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "playwright": "1.47.2"
+  }
+}

@@ -1,0 +1,39 @@
+name: Portal visa status sync
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Read the portal only, do not update the CRM'
+        type: boolean
+        default: true
+      days_back:
+        description: 'Request-date window in days'
+        default: '30'
+
+concurrency:
+  group: portal-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - name: Sync
+        run: node sync.js
+        env:
+          PORTAL_COOKIE: ${{ secrets.PORTAL_COOKIE }}
+          BUBBLE_API_KEY: ${{ secrets.BUBBLE_API_KEY }}
+          BUBBLE_ENDPOINT: ${{ secrets.BUBBLE_ENDPOINT }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
+          DAYS_BACK: ${{ inputs.days_back || '30' }}
