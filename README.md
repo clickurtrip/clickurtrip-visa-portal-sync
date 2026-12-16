@@ -13,6 +13,16 @@ The CRM then:
 The script never types a password, never solves the captcha and never handles an OTP. It reuses
 a login session that a person creates in their browser.
 
+## Where it runs
+
+The portal only accepts the saved login from the internet connection it was made on, so the job
+runs on the **office Mac** as a GitHub *self-hosted runner*, using the Mac's Google Chrome.
+Runs are skipped while the Mac is off or asleep and continue when it is back.
+
+Install the runner once: repo → Settings → Actions → Runners → **New self-hosted runner** →
+macOS, then run the commands GitHub shows in Terminal. At the end, run `./svc.sh install` and
+`./svc.sh start` in the runner folder so it starts by itself after a restart.
+
 ## One-time setup
 
 1. **Bubble API key**: Bubble editor → Settings → API → *Generate a new API token*.

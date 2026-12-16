@@ -81,9 +81,11 @@ function findColumns(header) {
     return -1;
   };
   return {
-    passport: pick([/^passport\s*(no|number|#)?\.?$/, /passport/, /^pp\s*no/]),
+    passport: pick([/^passport\s*(no|number|#)?\.?$/, /^passport/, /^pp\s*no/]),
     status: pick([/^status$/, /^application\s*status$/, /^visa\s*status$/, /status/]),
-    appId: pick([/^application\s*id$/, /^app\.?\s*id$/, /^id$/, /application/]),
+    // "ID" is the portal's own application number (VS-16058). "App ID" is the
+    // government application number, so it must not be picked first.
+    appId: pick([/^id$/, /^application\s*id$/, /^application\s*no\.?$/]),
   };
 }
 

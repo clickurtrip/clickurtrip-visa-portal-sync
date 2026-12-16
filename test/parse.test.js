@@ -38,6 +38,19 @@ t('extracts one row per passport, first row wins', () => {
   assert.deepStrictEqual(items, [{ passport: 'W2703988', portalStatus: 'IMM Sent', appId: 'VS-16058' }]);
 });
 
+t('real portal export header: ID is the application, not App ID', () => {
+  const header = ['ID', 'Record Time', 'Status', 'Type', 'Type DR', 'Type OP', 'Nationality',
+    'First Name', 'Middle Name', 'Last Name', 'Passport No.', 'Expiry', 'U.I.D.', 'Debtor',
+    'App SRC', 'App ID', 'Visa No.'];
+  const c = lib.findColumns(header);
+  assert.strictEqual(header[c.appId], 'ID');
+  assert.strictEqual(header[c.passport], 'Passport No.');
+  assert.strictEqual(header[c.status], 'Status');
+  assert.strictEqual(lib.mapStatus('Exchanged', statusMap), 'Posted');
+  assert.strictEqual(lib.mapStatus('Cancelled', statusMap), null);
+  assert.strictEqual(lib.mapStatus('User Typed', statusMap), null);
+});
+
 t('unknown columns give no items', () => {
   const r = lib.extractApplications('foo,bar\n1,2\n');
   assert.strictEqual(r.items.length, 0);

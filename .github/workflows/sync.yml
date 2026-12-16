@@ -19,15 +19,17 @@ concurrency:
 
 jobs:
   sync:
-    runs-on: ubuntu-latest
+    # Runs on the office Mac (self-hosted runner) so the portal sees the same
+    # internet connection the login was made from.
+    runs-on: [self-hosted, macOS]
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
       - run: npm install --no-audit --no-fund
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install chromium
       - run: npm test
       - name: Sync
         run: node sync.js

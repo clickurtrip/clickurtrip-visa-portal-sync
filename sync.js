@@ -113,7 +113,15 @@ async function main() {
   const from = new Date(to.getTime() - daysBack * 24 * 60 * 60 * 1000);
   const url = lib.buildSearchUrl(lib.isoDate(from), lib.isoDate(to));
 
-  const browser = await chromium.launch();
+  // On the office Mac, use the installed Google Chrome so the portal sees the
+  // same browser the login was made in. Falls back to Playwright's Chromium.
+  let browser;
+  try {
+    browser = await chromium.launch({ channel: env('PORTAL_BROWSER_CHANNEL', 'chrome') });
+  } catch (err) {
+    console.log('Google Chrome not found, using Playwright Chromium.');
+    browser = await chromium.launch();
+  }
   let csvText;
   try {
     // Look like a normal desktop Chrome: the portal may tie a saved login

@@ -1,5 +1,5 @@
 {
-  "_comment": "Portal status (lower case) -> CRM Visa Status (display name). Unlisted statuses are still saved as 'Portal Status' on the visa booking but do not change the CRM Visa Status.",
+  "_comment": "Portal status (lower case) -> CRM Visa Status (display name). Unlisted statuses (e.g. User Typed, Checked, Cancelled) are saved as 'Portal Status' only and never change the CRM Visa Status. Cancellations are left to staff so refunds and accounting run.",
   "imm sent": "Applied",
   "submitted": "Applied",
   "under process": "Applied",
@@ -8,5 +8,6 @@
   "visa issued": "Approved",
   "issued": "Approved",
   "rejected": "Rejected",
-  "declined": "Rejected"
+  "declined": "Rejected",
+  "exchanged": "Posted"
 }
