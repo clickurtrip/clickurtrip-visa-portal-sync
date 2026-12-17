@@ -31,7 +31,7 @@ macOS, then run the commands GitHub shows in Terminal. At the end, run `./svc.sh
    | Secret | Value |
    | --- | --- |
    | `BUBBLE_API_KEY` | the token from step 1 |
-   | `BUBBLE_ENDPOINT` | test: `https://clickurtrip.com/version-test/api/1.1/wf/portal-visa-status-sync`<br>live (after deploying): `https://clickurtrip.com/api/1.1/wf/portal-visa-status-sync` |
+   | `BUBBLE_ENDPOINT` | No longer needed as a secret: the workflow uses live (`https://clickurtrip.com/api/1.1/wf/portal-visa-status-sync`). To test against version-test, add a repository **variable** `BUBBLE_ENDPOINT` with `https://clickurtrip.com/version-test/api/1.1/wf/portal-visa-status-sync`. |
    | `PORTAL_COOKIE` | see "Refreshing the portal login" below |
 
 3. Actions tab → *Portal visa status sync* → **Run workflow** with *dry run* ticked. The run

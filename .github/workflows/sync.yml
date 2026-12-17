@@ -38,7 +38,9 @@ jobs:
         env:
           PORTAL_COOKIE: ${{ secrets.PORTAL_COOKIE }}
           BUBBLE_API_KEY: ${{ secrets.BUBBLE_API_KEY }}
-          BUBBLE_ENDPOINT: ${{ secrets.BUBBLE_ENDPOINT }}
+          # Live CRM. The URL is not a secret; set the repo variable
+          # BUBBLE_ENDPOINT to point a run at version-test instead.
+          BUBBLE_ENDPOINT: ${{ vars.BUBBLE_ENDPOINT || 'https://clickurtrip.com/api/1.1/wf/portal-visa-status-sync' }}
           PORTAL_USER_AGENT: ${{ vars.PORTAL_USER_AGENT }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
           DAYS_BACK: ${{ inputs.days_back || '30' }}
