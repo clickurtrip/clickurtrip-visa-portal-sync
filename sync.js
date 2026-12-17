@@ -56,9 +56,16 @@ async function downloadCsv(page) {
       '[data-tooltip*="CSV" i]',
       'a[href*="csv" i]',
     ].join(', '))
+    .locator('visible=true')
     .first();
 
-  if ((await exportButton.count()) === 0) {
+  // The toolbar is drawn by the page's own scripts after load, so give it
+  // time to appear instead of checking once.
+  const found = await exportButton
+    .waitFor({ state: 'visible', timeout: 20_000 })
+    .then(() => true, () => false);
+
+  if (!found) {
     // Help the next fix without logging any traveller data: list the
     // toolbar's button titles only.
     const titles = await page.$$eval('[title]', (els) =>
